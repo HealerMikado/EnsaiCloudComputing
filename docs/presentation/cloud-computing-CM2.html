@@ -191,7 +191,7 @@
                 </section>
 
                 <section>
-                    <h3>Terraform</h3>
+                    <h3>Terraform/Open Tofu</h3>
                     <ul>
                         <li>Projet propriétaire crée par HashiCorp (acheté par IBM en 2025), Open Tofu fork open source</li>
                         <li>Langage de configuration (HCL)/CDK pour code</li>
@@ -210,8 +210,7 @@
                         <li>CDKTF : bibliothèques pour coder son architecture dans son
                             langage de prédilection</li>
                     </ul>
-                    <div class="fragment important">Pour ne pas apprendre un nouveau
-                        langage, nous allons utiliser le CDKTF</div>
+                    <div class="fragment important">Le CDKTF est lourd à mettre en place, on va utiliser le HCL</div>
                     <img src="https://developer.hashicorp.com/_next/image?url=https%3A%2F%2Fcontent.hashicorp.com%2Fapi%2Fassets%3Fproduct%3Dterraform-cdk%26version%3Dv0.15.5%26asset%3Dwebsite%252Fdocs%252Fcdktf%252Fterraform-platform.png%26width%3D1776%26height%3D1317&w=1920&q=75"
                         alt="" class="w50">
                 </section>
@@ -223,114 +222,65 @@
 
                 <section>
                     <h3>Exemple</h3>
-                    <pre><code data-trim data-noescape class="python">
-from constructs import Construct
-from cdktf import App, NamedRemoteWorkspace, TerraformStack, TerraformOutput, RemoteBackend
-from cdktf_cdktf_provider_aws.provider import AwsProvider
-from cdktf_cdktf_provider_aws.instance import Instance, InstanceEbsBlockDevice
+                    <pre><code data-trim data-noescape class="terraform">
+provider "aws" {
+  region = "us-east-1"
+}
+# Création de l'instance EC2
+resource "aws_instance" "ubuntu_vm" {
+  ami           = "ami-01456a894f71116f2"
+  instance_type = "t2.micro"
 
-class MyStack(TerraformStack):
-    def __init__(self, scope: Construct, ns: str):
-        super().__init__(scope, ns)
+  root_block_device {
+    volume_size = 8
+    volume_type = "gp3"
+  }
 
-        AwsProvider(self, "AWS", region="us-west-1")
-        instance = Instance(self, "compute",
-                            ami="ami-01456a894f71116f2", # l'id de l'os. Pas possible de juste mettre ubuntu
-                            instance_type="t2.micro", # le type de l'instance
-                            ebs_block_device= [InstanceEbsBlockDevice(
-                                device_name="/dev/sda1",
-                                delete_on_termination=True,
-                                encrypted=False,
-                                volume_size=20,
-                                volume_type="gp2"
-                            ))
-        TerraformOutput(self, "public_ip",
-                        value=instance.public_ip,
-                        )
-
-app = App()
-stack = MyStack(app, "aws_instance")
-app.synth()
+  tags = {
+    Name = "ubuntu-tf-instance"
+  }
+}
                           </code></pre>
-                    Plus qu'a faire un "cdktf deploy" pour déployer l'architecture
+                    Plus qu'a faire un "tofu apply" pour déployer l'architecture
                 </section>
 
                 <section>
                     <h3>Exemple</h3>
-                    <pre><code data-trim data-noescape class="python">
-class MyStack(TerraformStack):
-    def __init__(self, scope: Construct, id: str):
-        super().__init__(scope, id)
+                    <pre><code data-trim data-noescape class="terraform">
+provider "aws" {}
 
-        AwsProvider(self, "AWS", region="us-east-1")
+resource "aws_security_group" "web_sg" {}
 
-        security_group = SecurityGroup(self, "sg-tp",...)
-
-        launch_template = LaunchTemplate(self, "compute",...)
+resource "aws_launch_template" "ubuntu_template" {}
         
-        target_group = LbTargetGroup(self, "target_group",...)
+resource "aws_autoscaling_group" "web_asg" {}
         
-        elb = Lb(self, "ELB",...)
+resource "aws_lb" "web_alb" {}
 
-        lb_listener = LbListener(self, "lb_listener",...)
+resource "aws_lb_target_group" "web_tg" {}
 
-        asg = AutoscalingGroup(self,"asg",...)
-
-app = App()
-MyStack(app, "cloud_commputing")
-app.synth()
+resource "aws_lb_listener" "http_listener" {}
                           </code></pre>
                 </section>
 
                 <section>
                     <h3>In a nutshell 🥜</h3>
                     <ul>
-                        <li>Une classe qui hérite de TerraformStack</li>
-                        <li>Toute l'infra dans le init (ou du moins accessible depuis le
-                            init)</li>
-                        <li>Objets qui représentent les services, premier param self, second
-                            un nom métier</li>
-                        <li>Les autres attributs sont les configs à remplir sur la console
+                        <li>Format déclaratif</li>
+                        <li>On doit décrire toute l'infra précisement</li>
+                        <li>Un élément se déclare de la forme type objet nom  </li>
+                        <li>Possible d'appeler les objet les uns les autres
                         </li>
                     </ul>
-                    <div class="important-bloc fragment">Allez voir la doc des classes
-                        avec un Ctrl+clic</div>
+                    <div class="important-bloc fragment">Il y a toute la doc sur internet !</div>
                 </section>
 
                 <section>
-                    <h3>Exemple</h3>
-                    <pre><code class="python" data-trim data-noescape>
-class HighAvailabilityStack(TerraformStack):
-    def __init__(self, scope: Construct, id: str):
-        super().__init__(scope, id)
-
-        AwsProvider(self, "AWS", region="us-east-1")
-
-        security_group = SecurityGroup(self, "sg-tp")
-
-        launch_template = LaunchTemplate(self, "compute",...)
-        
-        target_group = LbTargetGroup(self, "target_group",...)
-        
-        elb = Lb(self, "ELB",...)
-
-        lb_listener = LbListener(self, "lb_listener", ...)
-
-        asg = AutoscalingGroup(self,"asg", ...)
-
-
-app = App()
-MyStack(app, "HighAvailabilityApp")
-app.synth()                    
-                    </code></pre>
-                </section>
-
-                <section>
-                    <h3>CDKTF : TP 2 - Prise en main</h3>
+                    <h3>Open Tofu : TP 2 - Prise en main</h3>
                     <p>Ce que vous allez faire</p>
                     <ol>
                         <li>Terminer le TP 1 si ce n'est pas fait</li>
-                        <li>Refaire le TP 1 en utilisant le CDK Terraform</li>
+                        <li>Refaire le TP 1 en utilisant open tofu</li>
                     </ol>
                 </section>
 

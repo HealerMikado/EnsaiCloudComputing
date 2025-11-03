@@ -19,7 +19,7 @@ Une dernière chose, le TP est probablement trop long pour être réalisé en un
 
 ## Connexion à la console AWS
 
-1. Connectez-vous à la plateforme AWS Academy : https://www.awsacademy.com avec les identifiants que vous avez créés, puis sélectionnez le cours.
+1. Connectez-vous à la plateforme AWS Academy : https://awsacademy.instructure.com/login/canvas avec les identifiants que vous avez créés, puis sélectionnez le cours.
 2. Cliquez sur `Modules`, puis sur `Learner Lab`.
 3. Ensuite, cliquez sur `Start Lab`. Une fois le lab lancé (pastille verte à gauche), cliquez sur `AWS Details` et `Download PEM`. Cela va télécharger la clé privée qui permettra d'établir des connexions SSH pendant le TP.
 4. Enfin, cliquez sur `AWS`.
