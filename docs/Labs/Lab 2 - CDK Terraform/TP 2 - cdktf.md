@@ -5,7 +5,7 @@ nav_order: 2
 parent: Labs
 ---
 
-# TP 2 - Open Tofu et la création d'infrastructure avec du code 👩‍💻
+# TP 2 - OpenTofu 🪐 et la création d'infrastructure avec du code 👩‍💻
 
 ## Mise en place
 
@@ -19,20 +19,8 @@ Créez un dossier `cloud-computing` avec la commande `mkdir "cloud-computing"`. 
 
 ### Une instance de base
 
-
-Ouvrez le fichier `infra.tf`. Il contient l'architecture minimale du code nécessaire pour que vous puissiez réaliser le TP.
+Ouvrez le fichier `instance.tf`. Il contient l'architecture minimale du code nécessaire pour que vous puissiez réaliser le TP.
 ```terraform
-terraform {
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.0"
-    }
-  }
-
-  required_version = ">= 1.5.0"
-}
-
 provider "aws" {
   region = "us-east-1"
 }
@@ -50,7 +38,7 @@ Maintenant, vous allez définir votre première `ressource`. Elle sera de type `
 
 Ensuite, via des paramètres, vous allez définir un peu plus en détail votre instance. Rappelez-vous, pour une instance EC2, il vous faut définir son OS (appelé AMI chez AWS) et le type d'instance.
 
-Ajoutez à votre instance son *AMI* avec le paramètre `ami` qui prendra comme valeur `ami-0ecb62995f68bb549` (c'est l'identifiant de l'AMI Ubuntu dans la région `us-east-1`), et pour le type d'instance, vous prendrez une `t3.micro`. Exécutez votre architecture avec la commande `tofu init` pour initialiser OpenTofu et `tofy apply` pour créer votre infrastructure (les deux sont à faire dans un terminal). Connectez-vous au tableau de bord EC2 et vérifiez que votre instance est bien démarrée. Néanmoins, si vous essayez de vous connecter en SSH à votre instance, vous allez voir que c'est impossible. En effet, lors de la définition de l'instance, nous n'avons pas défini la clé SSH à utiliser et le *security group* de l'instance. Tout cela fait que, pour le moment, l'instance n'est pas accessible.
+Ajoutez à votre instance son *AMI* avec le paramètre `ami` qui prendra comme valeur `ami-04b4f1a9cf54c11d0` (c'est l'identifiant de l'AMI Ubuntu dans la région `us-east-1`), et pour le type d'instance, vous prendrez une `t3.micro`. Exécutez votre architecture avec la commande `tofu apply` dans le terminal. Connectez-vous au tableau de bord EC2 et vérifiez que votre instance est bien démarrée. Néanmoins, si vous essayez de vous connecter en SSH à votre instance, vous allez voir que c'est impossible. En effet, lors de la définition de l'instance, nous n'avons pas défini la clé SSH à utiliser et le *security group* de l'instance. Tout cela fait que, pour le moment, l'instance n'est pas accessible.
 
 ### Configuration de la partie réseau
 
@@ -91,10 +79,10 @@ resource "aws_security_group" "web_sg" {
   }
 }
 ```
-Ce *Security Group* n'accepte que les connexions HTTP et SSH en entrée et permet tout le trafic en sortie. Pour associer ce *Security Group* à votre instance, vous allez devoir ajouter un paramètre `vpc_security_group_ids` lors de la création de l'objet. Attention, ce paramètre attend une liste d'id de *Security Groups*. pour récupérer l'id fait simplement `aws_security_group.web_sg.id`. Et pour avoir une liste, mettez le tout entre `[]` Pour définir la clé, ajoutez le paramètre `key_name` avec comme valeur le nom de la clé (`vockey`). Vous pouvez maintenant relancer votre instance avec un nouveau `tofu apply`. Cela va résilier l'instance précédente et en créer une nouvelle.
+Ce *Security Group* n'accepte que les connexions HTTP et SSH en entrée et permet tout le trafic en sortie. Pour associer ce *Security Group* à votre instance, vous allez devoir ajouter un paramètre `security_groups` lors de la création de l'objet. Attention, ce paramètre attend une liste d'id de *Security Groups*. pour récupérer l'id fait simplement `aws_security_group.web_sg.id`. Et pour avoir une liste, mettez le tout entre `[]` Pour définir la clé, ajoutez le paramètre `key_name` avec comme valeur le nom de la clé (`vockey`). Vous pouvez maintenant relancer votre instance avec un nouveau `tofu apply`. Cela va résilier l'instance précédente et en créer une nouvelle.
 ### Configuration des user data
 
-Pour le moment, nous n'avons pas défini les *user data* de l'instance. Pour les ajouter, il faut simplement ajouter le paramètre `user_data_base64` avec comme valeur la fonction `base64encode()` en lui passant comme argument `file("${path.module}/user_data.sh")`. Cela va encoder en base64 le contenu du fichier `user_data.sh` qui se trouve dans le dossier du TP.
+Pour le moment, nous n'avons pas défini les *user data* de l'instance. Pour les ajouter, il faut simplement ajouter le paramètre `user_data_base64` avec comme valeur la variable contenue dans `user_data.py` (la valeur est déjà importée). Relancez votre *stack* et, après quelques instants, vous pourrez vous connecter au webservice de l'instance. Utilisez l'IP qui s'affiche dans votre terminal après un `tofu deploy`.
 
 ### Configuration des disques (bonus)
 
@@ -115,6 +103,22 @@ ebs_block_device {
 ```
 Le premier disque de l'instance aura ainsi un volume de 20 Go, et un second disque sera attaché avec un volume de 100 Go. Les deux disques seront supprimés en même temps que l'instance. Vous pouvez voir les deux disques en vous connectant à l'instance en SSH et en exécutant la commande `df -h` (*disk free*).
 
+
+### ❓ Questions
+- **Q1** Quels sont les avantages de l’utilisation d’OpenTofu/Terraform par rapport à la console AWS ?
+- **Q2** Quelle est la différence entre une ressource et un data source dans OpenTofu ?
+- **Q3** Dans la définition du Security Group, que fait la règle suivante ?
+  ```terraform
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  ```
+- **Q4** Que se passe-t-il si vous exécutez tofu apply deux fois de suite sans modifier le code ? 
+- **Q5** Comment supprimer toute l’infrastructure créée par OpenTofu ? 
+
 ## Mise en place d'un Auto Scaling Group et d'un Load Balancer
 
 Ci-dessous, vous trouverez l'architecture finale que vous allez mettre en place pour ce TP. Elle est un peu plus détaillée que lors du précédent TP pour faire apparaître chaque élément que vous allez devoir définir. Se détacher de l'interface graphique pour utiliser un outil IaC fait réaliser à quel point la console AWS masque de nombreux détails. Tout implémenter n'est pas difficile, mais est laborieux quand on n'est pas guidé. Toutes les étapes sont découpées pour être unitaires et simples. Elles consistent toutes à définir un objet Python avec la bonne classe et les bons paramètres. Ce n'est pas simple de trouver cela seul, alors je vous donne tout. Il suffit de suivre le TP à votre rythme.
@@ -123,7 +127,7 @@ Ci-dessous, vous trouverez l'architecture finale que vous allez mettre en place 
 
 
 
-Vous trouverez le code de cet exercice dans le dossier `ex 2 haute dispo`.
+Vous trouverez le code de cet exercice dans le dossier `ex 2 opentofu haute dispo`.
 
 ### Launch Template
 
@@ -141,8 +145,8 @@ Maintenant que le *template* est défini, c'est le moment de l'utiliser avec un 
 
 
 - `min_size`, `max_size` et `desired_capacity` pour la limite inférieure, supérieure, et la valeur initiale,
-- `launch_template` qui permet de spécifier le *template* à utiliser. Vous pouvez passer un dictionnaire contenant uniquement les clé `id` avec comme valeur l'id du *launch template* que vous obtiendrez avec l'attribut `id` du *launch template* (`aws_launch_template.non_de_votre_lauche_template.id`) et la clé `version` que vous mettrez à `"$Latest"` ,
-- `vpc_zone_identifier` pour spécifier les sous-réseaux à utiliser pour l'Auto Scaling Group. Laissez la valeur fournie.
+- `launch_template` qui permet de spécifier le *template* à utiliser. Vous pouvez passer un dictionnaire contenant uniquement les clé `id` avec comme valeur l'id du *launch template* que vous obtiendrez avec l'attribut `id` du *launch template* (`aws_launch_template.nom_de_votre_launch_template.id`) et la clé `version` que vous mettrez à `"$Latest"` ,
+- `vpc_zone_identifier` pour spécifier les sous-réseaux à utiliser pour l'Auto Scaling Group. Utilisez la variable `subnets` présente dans le fichier.
 
 Il ne vous reste plus qu'à lancer votre code. Il va créer les sous-réseaux nécessaires, un Launch Template et un ASG selon vos spécifications. Attendez quelques instants puis allez sur le tableau de bord EC2, vous devriez voir apparaître 3 instances.
 
@@ -159,7 +163,7 @@ Dernière pièce à définir, le *Load Balancer* va avoir la charge de répartir
 Définir le *Load Balancer* est assez simple. Cela se fait avec la ressource  `aws_lb`. Elle prend en paramètre : 
 
 - son type avec le paramètre `load_balancer_type`. Dans le cas présent, cela sera "application",
-- les sous-réseaux avec lesquels il communique avec le paramètre `subnets`. Laissez la valeur `subnets` déjà définie,
+- les sous-réseaux avec lesquels il communique avec le paramètre `subnets`. Prenez la valeur `subnets` déjà définie,
 - et les groupes de sécurité qui lui sont associés avec le paramètre `security_groups`. Le *security group* déjà défini convient très bien. Attention, ce paramètre attend une liste.
 
 #### Target Group
@@ -187,11 +191,17 @@ Il ne nous reste plus qu'à dire au *Load Balancer* de forwarder les requêtes H
   }
 ```
 
-Vous pouvez maintenant relancer votre code en vous plaçant dans le dossier de l'excercice, un `tofu init`et un `tofu apply`, allez sur la page du load balancer, obtenir son adresse dns et accéder au endpoint `/instance`. Rafraîchissez la page et l'ID affichez devrait changer régulièrement.
+Vous pouvez maintenant relancer votre code avec un `tofu apply`, allez sur la page du load balancer, obtenir son adresse dns et accéder au endpoint `/instance`. Rafraîchissez la page et l'ID affiché devrait changer régulièrement.
+
+### ❓ Questions
+- **Q6** Quels sont les 3 composants nécessaires pour créer un Load Balancer fonctionnel dans OpenTofu et précisez leur fonction.
+- **Q7** Que se passe-t-il si vous modifiez desired_capacity de 3 à 5 dans l’ASG et que vous relancez tofu apply ?
+- **Q8** Pourquoi est-il important de versionner son code OpenTofu (ex: avec Git) ?
+- **Q9** Quelle est la différence entre tofu plan et tofu apply ?
+- **Q10** Pourquoi associe-t-on un Target Group à un Auto Scaling Group ?
 
 ## Conclusion
 
-Vous venez lors de ce TP de créer via du code toute une infrastructure informatique. Même si cela n'est pas simple à faire, le code que vous avez écrit peut être maintenant réutiliser à volonté et versionné via git. Il est ainsi partageable, et vous pouvez voir son évolution. Il peut également être utilisé dans un pipeline de CI/CD pour que l'architecture soit déployée automatiquement.
+Vous venez lors de ce TP de créer via du code toute une infrastructure informatique. Même si cela n'est pas simple à faire, le code que vous avez écrit peut être maintenant réutilisé à volonté et versionné via git. Il est ainsi partageable, et vous pouvez voir son évolution. Il peut également être utilisé dans un pipeline de CI/CD pour que l'architecture soit déployée automatiquement.
 
 Même si les solutions IaC ont des avantages, je ne vous les recommande pas pour découvrir un service. Explorer l'interface dans un premier temps pour voir les options disponibles permet de mieux comprendre le service. Automatiser la création de services via du code par la suite si c'est nécessaire.
-

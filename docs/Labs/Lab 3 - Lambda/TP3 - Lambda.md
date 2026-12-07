@@ -9,13 +9,13 @@ parent: Labs
 
 ## 🧱 Mise en place
 
-Allez sur la plateforme AWS Academy et accédez au cours AWS Academy Learner Lab [43226]. Puis cliquez sur `Modules` > `Learner Lab`. Lancez votre environnement en cliquant sur `Start Lab`. Une fois le cercle passé au vert, cliquez sur `AWS Details` et `AWS CLI`. Les clés que vous voyez vont permettre un accès programmatique à votre compte. Cherchez le dossier `.aws` sur votre machine puis remplacez le contenu du fichier `credentials` par les clefs que vous venez de récupérer.
+Allez sur la plateforme AWS Academy et accédez au cours AWS Academy Learner Lab [43226]. Puis cliquez sur `Modules` > `Learner Lab`. Lancez votre environnement en cliquant sur `Start Lab`. Une fois le cercle passé au vert, cliquez sur `AWS Details` et `AWS CLI`. Les clés que vous voyez vont permettre un accès programmatique à votre compte. Cherchez le dossier `.aws` sur votre machine puis remplacez le contenu du fichier `credentials` par les clés que vous venez de récupérer.
 
 ## Ma première Lambda
 
 ### 📄 Définition de la Lambda
 
-Une fois sur la console AWS, cherchez le service `Lambda` dans la barre de recherche. Sur le tableau de bord Lambda, cliquez sur `Créer une fonction`. Laissez l'option `Créer à partir de zéro` cochée, donnez un nom à votre fonction Lambda, et, pour le langage d'exécution sélectionnez `Python3.12`. Conservez l'architecture x86_64, et dépliez `Modifier le rôle d'exécution par défaut`, sélectionnez `Utiliser un rôle existant` et sélectionnez le rôle `LabRole`. Créez votre fonction.
+Une fois sur la console AWS, cherchez le service `Lambda` dans la barre de recherche. Sur le tableau de bord Lambda, cliquez sur `Créer une fonction`. Laissez l'option `Créer à partir de zéro` cochée, donnez un nom à votre fonction Lambda, et, pour le langage d'exécution sélectionnez `Python3.14`. Conservez l'architecture x86_64, et dépliez `Modifier le rôle d'exécution par défaut`, sélectionnez `Utiliser un rôle existant` et sélectionnez le rôle `LabRole`. Créez votre fonction.
 
 > 🧙‍♂️ À la différence des instances EC2, une fonction Lambda a besoin d'un rôle pour fonctionner. Sans entrer dans les détails, un rôle va déterminer les droits de la fonction. Comme votre compte n'a pas le droit de création de rôle, vous ne pouvez pas créer un rôle à la volée, et il faut sélectionner le rôle `LabRole` déjà créé.
 
@@ -39,7 +39,7 @@ Sur la page de votre Lambda, cliquez sur `+ Ajouter un déclencheur`. La source 
 
 > 🧙‍♂️ EventBridge permet de gérer les événements comme des alarmes quand un seuil est dépassé, mais aussi les événements planifiés.
 
-Votre fonction sera désormais appelée toutes les minutes. Malheureusement, comme il n'y a pas de destination pour votre fonction, les résultats disparaissent dans le néant du cloud. Il est toutefois possible de voir qu'elle est invoquée en allant sur l'onglet `Surveiller` puis `Journaux`. Vous allez voir une ligne par minute, mais comme notre fonction ne log rien, vous n'allez voir aucun résultat.
+Votre fonction sera désormais appelée toutes les minutes. Malheureusement, comme il n'y a pas de destination pour votre fonction, les résultats disparaissent dans le néant du cloud. Il est toutefois possible de voir qu'elle est invoquée en allant sur l'onglet `Surveiller` puis `Journaux`. Vous allez voir une ligne par minute, mais comme notre fonction ne loggue rien, vous n'allez voir aucun résultat.
 
 > 🧙‍♂️ Il est possible d'ajouter un logger (utile pour le debug) en faisant des `print()` (ce n'est pas idéal), ou en utilisant le module `logging`.
 >
@@ -49,20 +49,24 @@ Votre fonction sera désormais appelée toutes les minutes. Malheureusement, com
 > logger = logging.getLogger()
 > logger.setLevel(logging.INFO)
 > 
-> def Lambda_handler(event, context):
+> def lambda_handler(event, context):
 >  logger.info('## ENVIRONMENT VARIABLES')
 >  logger.info(os.environ)
 >     logger.info('## EVENT')
 >     logger.info(event)
 >    ```
->    
-> 
+
+
+### ❓ Questions
+- **Q1** Quelle est la différence entre une Lambda et une instance EC2 ? R
+- **Q2** Qu’est-ce que le runtime d’une Lambda ? Pourquoi choisir Python 3.14 ? 
+- **Q3** À quoi sert l’onglet Test dans la console Lambda ?
 
 ### ⚒️ Automatiser ce déploiement
 
-En vous aidant du code disponible ici https://github.com/HealerMikado/Ensai-CloudComputingLab3, créez un script terraform pour automatiser ce déploiement.
+En vous aidant du code disponible ici https://github.com/HealerMikado/Ensai-CloudComputingLab3, créez un script OpenTofu pour automatiser ce déploiement.
 
-### 💨Pousser les résultats dans une file SQS
+### 💨Envoyer les résultats dans une file SQS
 
 Maintenant, vous allez faire en sorte que votre fonction envoie ses résultats dans une file SQS. Cherchez le service SQS et créez une file. Choisissez le type Standard et donnez-lui le nom de votre choix. Gardez toutes les valeurs par défaut et créez votre file. Copiez l'URL de la file.
 
@@ -74,7 +78,7 @@ import boto3
 from datetime import datetime
 sqs = boto3.client('sqs')  #client is required to interact with sqs
 
-def Lambda_handler(event, context):
+def lambda_handler(event, context):
     # event provenant d'une Lambda
     data = int(json.loads(event["Records"][0]["body"])["data"])
 
@@ -91,6 +95,13 @@ def Lambda_handler(event, context):
 Déployez la nouvelle fonction, puis attendez quelques minutes. Ensuite, retournez sur la page de votre file SQS et cliquez sur `Envoyer et recevoir des messages`, puis sur `Rechercher des messages`. Vous devriez voir des messages apparaître. Cliquez sur l'un d'eux et vous devriez voir votre message.
 
 🎉 Félicitations ! Vous venez de mettre en place une architecture 100% serverless qui va réaliser un traitement toutes les minutes et pousser le résultat dans une file pour être utilisé par un autre service par la suite. Même si le code Python du traitement est assez simple, l'architecture, elle, ne l'est pas. Vous pourriez par exemple, avec ce système, faire une requête toutes les heures à un webservice pour mettre à jour des données en base.
+
+### ❓ Questions
+- **Q4** Qu’est-ce qu’une file SQS (Simple Queue Service) ? 
+- **Q5** Quelle est la différence entre un déclencheur EventBridge et un déclencheur SQS pour une Lambda ? 
+- **Q6** Pourquoi utiliser SQS avec Lambda ?
+- **Q7** Pourquoi utiliser EventBridge plutôt qu’un while True dans le code de la Lambda ? 
+- **Q8** Quels sont les avantages de cette architecture serverless ? 
 
 ## 🧮Une calculatrice
 

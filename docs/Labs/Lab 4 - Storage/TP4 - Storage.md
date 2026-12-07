@@ -17,21 +17,18 @@ Allez sur la plateforme AWS Academy et accédez au cours AWS Academy Learner Lab
 
 Sur la console AWS, cherchez le service `S3`. Normalement, vous ne devez pas avoir de bucket associé à votre compte. En utilisant le CDK de Terraform, créez un bucket. La classe à utiliser est la classe `S3Bucket`. Voici un petit bout de code pour vous aider. **Attention, ce code ne fonctionne pas tel quel**! Il doit être mis dans une classe qui hérite de `TerraformStack` comme dans les TP précédents.
 
-```Python
-from cdktf_cdktf_provider_aws.s3_bucket import S3Bucket
-
-bucket = S3Bucket(
-    self, "s3_bucket",
-    bucket_prefix = "my-cdtf-test-bucket",
-    force_destroy=True
-)
+```terraform
+resource "aws_s3_bucket" "s3_bucket" {
+  bucket_prefix = "my-tofu-test-bucket"  
+  force_destroy = true                   
+}
 ```
 
 Déployez votre architecture et vérifiez si votre bucket est bien créé.
 
 ### Manipulation d'objets 🏈🩳🎨
 
-Maintenant, vous allez ajouter des objets dans votre bucket. Vous trouverez sur Moodle différents fichiers à téléverser, mais vous pouvez utiliser les vôtres si vous le souhaitez. Une fois vos fichiers téléversés, essayez de les récupérer, les lire et les supprimer depuis Python. Voici des exemples de code pour vous aider. Attention,  ces codes doivent être mis dans un fichier Python différent que celui de votre stack terraform. Il vous faut en plus installer la bibliothèque Python boto3 avec `pip install boto3`
+Maintenant, vous allez ajouter des objets dans votre bucket. Vous trouverez sur Moodle différents fichiers à téléverser, mais vous pouvez utiliser les vôtres si vous le souhaitez. Une fois vos fichiers téléversés, essayez de les récupérer, les lire et les supprimer depuis Python. Voici des exemples de code pour vous aider. Attention,  ces codes doivent être mis dans un fichier Python différent que celui de votre stack OpenTofu. Il vous faut en plus installer la bibliothèque Python boto3 avec `pip install boto3`
 
 ```Python
 import boto3
@@ -56,6 +53,17 @@ Un bucket S3 peut versionner ses objets et ainsi conserver les différentes vers
 Maintenant, avec votre code Python, téléversez un fichier qui aura le même nom qu'un objet déjà présent dans votre bucket. Allez sur la console AWS, cherchez le service S3, cliquez sur votre bucket puis sur l'objet réuploadé. Dans l'onglet Version, vous devriez voir les différentes versions de votre objet.
 
 > 🧙‍♂️ Une fois que l'option de versionnage est activée sur un bucket S3, elle ne peut plus être désactivée, mais seulement suspendue. Cela signifie que les nouveaux objets ne seront pas versionnés, mais que les anciens garderont leurs versions.
+
+### ❓ Questions
+- **Q1** Qu’est-ce qu’un bucket S3 dans AWS ? 
+- **Q2** Pourquoi utilise-t-on force_destroy=True lors de la création d’un bucket avec OpenTofu ?
+- **Q3** Comment lister tous les objets d’un bucket S3 avec boto3 ?
+- *Q4** Pourquoi le code suivant échoue-t-il pour téléverser un fichier ?
+  ```python
+  s3 = boto3.client('s3')
+  s3.upload_file('fichier_local.txt', 'nom-du-bucket')
+  ```
+- **Q5** Si vous téléversez un fichier existant dans un bucket avec versionnage activé, que se passe-t-il ?
 
 ## 🎆Manipulation de DynamoDB
 
@@ -220,3 +228,11 @@ Il est également possible de poser un index sur un attribut de la table. Cela p
 Poser un tel index permet de faire de nouvelles requêtes, impossible à faire précédemment. Par exemple, il est actuellement difficile de faire une recherche pour obtenir les parties encore ouverte sur une carte donnée. Il nous faudrait récupérer toutes les parties, puis filtrer sur les parties avec un `open_timestamp`. Sauf que DynamoDB va devoir scanner toute la table, ce qui va faire exploser les coûts. La solution est de créer un index secondaire avec comme hash key `map` et sort key `open_timestamp`.
 
 En vous inspirant du code précédent mettez en place ce nouvel index et cherchez les parties ouvertes sur la carte `Green Grasslands`
+
+
+### ❓ Questions
+- **Q6** Qu’est-ce qu’une clé de partition (Partition Key) et une clé de tri (Sort Key) dans DynamoDB ? 
+- **Q7** Pourquoi utilise-t-on des préfixes (ex: USER#, GAME#) dans les clés de DynamoDB ?
+- **Q8** Qu’est-ce qu’un index secondaire global (GSI) dans DynamoDB ? 
+- **Q9** Qu’est-ce qu’un index creux (Sparse Index) ?
+- **Q10** Pourquoi le scan est-il déconseillé dans DynamoDB ? 
