@@ -31,8 +31,8 @@
                 <section>
                     <h1>Cloud Computing, CM3</h1>
                     <h2>Premiers pas dans le serverless</h2>
-                    <p>Pépin Rémi, Ensai, 2025</p>
-                    <p>remi.pepin@insee.fr</p>
+                    <p>Pépin Rémi, Ensai, 2026</p>
+                    <p>remi.pepin@developpement-durable.gouv.fr</p>
                 </section>
             </section>
 
@@ -58,7 +58,7 @@
                     <h3>Un service sans serveur ?</h3>
                     <p>Cas d'une fonction as a Service</p>
                     <ul>
-                        <li>Je choisis la puissance et le déclencheur de ma fonction</li>
+                        <li>Je choisis la ram, le temps d'éxécution max et le déclencheur de ma fonction</li>
                         <li>J'upload le code de ma fonction</li>
                         <li>Quand un événement déclenche ma fonction, elle est exécutée</li>
                     </ul>
@@ -74,11 +74,11 @@
                         <li class="fragment">Terme mal choisi : des serveurs sont bien
                             utilisés</li>
                         <li class="fragment">Mais ils sont 100% gérés par le CP et pas par
-                            vous !</li>
+                            vous ! (par contre vous gérez toujours le code, config de sécu etc)</li>
                     </ul>
                     <div class="important-bloc fragment">
                         Un service dit "serverless" est un service qui masque totalement
-                        la partie serveur au client, qui devient à la charge du CP. PaaS ?
+                        la partie serveur au client, qui devient à la charge du CP. Est une sorte de PaaS
                     </div>
                 </section>
 
@@ -88,7 +88,7 @@
                         <li><span class="important">Function as a Service</span> : AWS Lambda, GCP Cloud Functions, Azure
                             Functions</li>
                         <li><span class="important">Base de données</span> : AWS Aurora serverless, AWS DynamoDB, GCP
-                            Datastore</li>
+                            Firestore</li>
                         <li><span class="important">Stockage objet</span> : Amazon S3, GCP Cloud Storage, OVH Object
                             Storage</li>
                         <li>Et bien d'autres</li>
@@ -104,7 +104,7 @@
                                 <li class="fragment">Coût 💴 : si utilisation imprévisible et plutôt faible
                                 </li>
                                 <li class="fragment">Échelle / Élasticité 📈:
-                                    théoriquement pas de limite car gérées par CP</li>
+                                    on va configurer des limites (quota, pic, taille d'objet etc) dans les limites de ce que le CP propse</li>
                                 <li class="fragment">Productivité 👷 : facile à déployer car
                                     moins de configuration/maintenance</li>
                             </ul>
@@ -117,7 +117,7 @@
                                 <li class="fragment">Latence 🕔: temps de lancement à
                                     prendre en compte (il existe des solutions)</li>
                                 <li class="fragment">Puissance limitée 🛴: conçu pour des
-                                    traitements courts et légers (surtout fonctions)</li>
+                                    traitements courts et légers (surtout pour les FaaS)</li>
                                 <li class="fragment">Supervision et débogage 🚑: si plusieurs
                                     services communiquent entre eux difficile de
                                     comprendre ce qui se passe. </li>
@@ -139,9 +139,9 @@
                         <li>Configuration de la puissance, timeout, concurrence, variable
                             d'environnement </li>
                         <li>Pas de serveurs à gérer</li>
-                        <li>Facturation au temps d'exécution (ms)</li>
-                        <li>Environnement éphémère géré par AWS</li>
-                        <li>Temps d'exécution max : 15 min</li>
+                        <li>Facturation au temps d'exécution (ms) x puissance</li>
+                        <li>Environnement éphémère géré par AWS (il peut être réutilisé mais il n'est pas durable)</li>
+                        <li>Temps d'exécution max : 15 min (90min dans certains cas)</li>
                     </ul>
                     <div class="important-bloc fragment">Bout de code qui sera exécuté en
                         fonction de déclencheurs (périodicité, requête HTTP, alerte etc)
@@ -171,36 +171,37 @@ def lambda_handler(event, context):
                 </section>
 
                 <section>
-                    <h3>Code CDKTF</h3>
+                    <h3>Code OpenTofu</h3>
 
-                    <pre><code class="python" data-trim data-noescape>
-class LambdaStack(TerraformStack):
-    def __init__(self, scope: Construct, id: str):
-        super().__init__(scope, id)
-        AwsProvider(self, "AWS", region="us-east-1")
+                    <pre><code  data-trim data-noescape>
+# Package the Lambda function code
+data "archive_file" "lambda_dir" {
+  type        = "zip"
+  source_dir = "${path.module}/lambda"
+  output_path = "${path.module}/output/function.zip"
+}
 
-        # Packaging du code
-        code = TerraformAsset(
-            self, "code",
-            path="./lambda",
-            type=AssetType.ARCHIVE
-        )
+# Lambda function
+resource "aws_lambda_function" "lambda_function" {
+  filename         = data.archive_file.lambda_dir.output_path
+  function_name    = "ma-premiere-lambda"
+  role             = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/LabRole"
+  handler          = "lambda_function.lambda_handler"
+  source_code_hash = data.archive_file.lambda_dir.output_base64sha256
 
-        # Create Lambda function
-        lambda_function = LambdaFunction(self,
-                "lambda",
-                function_name="first_lambda",
-                runtime="python3.8",
-                memory_size=128,
-                timeout=60,
-                role="arn:aws:iam::147552475298:role/LabRole",
-                filename= code.path,
-                handler="lambda_function.lambda_handler",
-                environment={"variables":{"foo":"bar"}}
-            )
-app = App()
-LambdaStack(app, "cdktf_lambda")
-app.synth()
+  runtime = "python3.13"
+
+  environment {
+    variables = {
+      foo = "bar"
+    }
+  }
+
+  tags = {
+    Environment = "production"
+    Application = "example"
+  }
+}
                     </code></pre>
                 </section>
                 
@@ -208,8 +209,8 @@ app.synth()
                 <section>
                     <h3>AWS SQS : Simple Queue Service</h3>
                     <ul>
-                        <li>Service pour avoir une queue d'événements (~FIFO)</li>
-                        <li>Peut déclencher une lambda ou servir d'output</li>
+                        <li>Service pour avoir une queue d'événements</li>
+                        <li>Une lambda peut lire dans un queue ou écrire dedans (découplage)</li>
                         <li>Pas de serveurs à gérer</li>
                         <li>Facturation au nombre d'événements</li>
                     </ul>
@@ -245,31 +246,38 @@ app.synth()
 
                 <section>
                     <h3>AWS SQS + Lambda</h3>
-                    <pre><code class="python" data-trim data-noescape>
-class LambdaStack(TerraformStack):
-    def __init__(self, scope: Construct, id: str):
-        super().__init__(scope, id)
-        AwsProvider(self, "AWS", region="us-east-1")
-        # Packaging du code
-        code = TerraformAsset(...)
-        # Create Lambda function
-        lambda_function = LambdaFunction(...)
-        # Create SQS queue
-        queue = SqsQueue(
-            self,
-            "queue",
-            name="input_queue",
-            visibility_timeout_seconds=60
-        )
-        # Link SQS as Lambda's source
-        LambdaEventSourceMapping(
-            self, "event_source_mapping",
-            event_source_arn=queue.arn,
-            function_name=lambda_function.arn
-        )
-app = App()
-LambdaStack(app, "cdktf_lambda")
-app.synth()
+                    <pre><code  data-trim data-noescape>
+
+data "archive_file" "lambda_code" {
+  type        = "zip"
+  source_file = "${path.module}/lambda_function.py"
+  output_path = "${path.module}/lambda_function.zip"
+}
+
+resource "aws_lambda_function" "consumer" {
+  function_name = "tp-lambda-sqs-consumer"
+  filename         = data.archive_file.lambda_code.output_path
+  source_code_hash = data.archive_file.lambda_code.output_base64sha256
+  role    = aws_iam_role.lambda_execution_role.arn
+  handler = "lambda_function.lambda_handler"
+  runtime = "python3.13"
+  memory_size = 128
+  timeout     = 10
+}
+
+# Le visibility timeout doit être supérieur au timeout Lambda.
+resource "aws_sqs_queue" "input" {
+  name                       = "tp-lambda-input"
+  visibility_timeout_seconds = 60
+}
+
+resource "aws_lambda_event_source_mapping" "sqs_to_lambda" {
+  event_source_arn = aws_sqs_queue.input.arn
+  function_name    = aws_lambda_function.consumer.arn
+
+  batch_size = 10
+  enabled    = true
+}
                     </code></pre>
                 </section>
 

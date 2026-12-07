@@ -31,8 +31,8 @@
                 <section>
                     <h1>Cloud Computing, CM4</h1>
                     <h2>Stockage de données dans le Cloud</h2>
-                    <p>Pépin Rémi, Ensai, 2025</p>
-                    <p>remi.pepin@insee.fr</p>
+                    <p>Pépin Rémi, Ensai, 2026</p>
+                    <p>remi.pepin@developpement-durable.gouv.fr</p>
                 </section>
             </section>
 
@@ -42,22 +42,23 @@
                 </section>
                 <section>
                     <h3>Les différents services de stockage</h3>
-                    <img src="https://media.giphy.com/media/lKXEBR8m1jWso/giphy.gif"
-                        alt="" class="w60">
+                    <img src="https://media.giphy.com/media/lKXEBR8m1jWso/giphy.gif" alt="" class="w60">
                 </section>
 
                 <section>
                     <h3>Les différents services de stockage 1/2</h3>
                     <ul>
-                        <li><span class="important">Stockage block :</span> données
-                            directement sur un disque dur (SSH/HDD). Pour stocker des
-                            données pour une VM. AWS EBS, GCP Persistent Disk</li>
-                        <li><span class="important">Stockage réseau / système de fichiers:</span> données sur
-                            un stockage partagé entre plusieurs VM. Pensez aux dossiers
+                        <li><span class="important">Stockage block :</span> espace de stockage adressé en blocs,
+                            présenté à une machine comme un volume ou un disque. Il doit généralement être formaté avec
+                            un système de fichiers avant usage. Pour stocker des données pour une VM. AWS EBS, GCP
+                            Persistent Disk</li>
+                        <li><span class="important">Stockage réseau / système de fichiers:</span> système de fichiers
+                            hiérarchique accessible via un protocole réseau ; il peut être monté par un ou plusieurs
+                            clients selon le service et la configuration. Pensez aux dossiers
                             partagés de l'Ensai. AWS EFS, GCP Filestore, Azure Files</li>
-                        <li><span class="important">Stockage objet :</span> données
-                            stockées sur des serveurs distants. Pas de point de montage sur
-                            la machine. Fichiers accessibles via API REST. AWS S3,
+                        <li><span class="important">Stockage objet :</span> un objet associe contenu, clé et
+                            métadonnées. Pas de point de montage sur la machine. Fichiers accessibles via API REST. AWS
+                            S3,
                             GCP Cloud Storage, Azure Blob Storage</li>
                     </ul>
                 </section>
@@ -65,12 +66,12 @@
                     <h3>Les différents services de stockage 2/2</h3>
                     <ul>
                         <li><span class="important">Base de données relationnelle :
-                            </span> pour des données tabulaires. On ne stocke plus un
-                            fichier mais des données structurées et on utilise SQL pour
-                            les requêter. Possibilité de faire des jointures. AWS RDS, GCP
+                            </span> données organisées en relations, avec schéma, contraintes, langage SQL et jointures.
+                            . Possibilité de faire des jointures. AWS RDS, GCP
                             Cloud SQL</li>
-                        <li><span class="important">Base de données no-SQL :</span> pour
-                            des données semi structurées voir non structurées. Interaction
+                        <li><span class="important">Base de données no-SQL :</span>regroupent différents modèles de
+                            données ; elles privilégient souvent la distribution, la flexibilité de schéma et des accès
+                            ciblés plutôt que les jointures relationnelles. Interaction
                             avec les données possibles, par contre plus de jointure en général. AWS
                             DynamoDB, GCP Big Table</li>
                         <li><span class="important">Cache :</span> les données sont
@@ -93,7 +94,7 @@
                         <li>Stockage <em>illimité</em> (💰💰)</li>
                         <li>Stockage non structuré (image, vidéo, texte ...)</li>
                         <li>5TB max par objet</li>
-                        <li>Objet accessible via API Rest (identifiant unique par objet)
+                        <li>Objet accessible via API Rest (identifiant unique par objet dans un bucket)
                         </li>
                         <li>Possibilité de versionner et chiffrer les objets</li>
                         <li>Gestion fine des accès</li>
@@ -114,9 +115,9 @@
                                     données sont toujours accessible via Internet. &lt 60
                                     minutes de downtime par an</li>
                                 <li><span class="important">Passage à l'échelle :</span>
-                                    stockage <em>infini</em></li>
+                                    stockage <em>TRES</em> extensif </li>
                                 <li><span class="important">Sécurité :</span> chiffrement,
-                                    gestion des droits fin </li>
+                                    gestion des droits fin (mais à vous de les configurer) </li>
                                 <li><span class="important">Performance :</span> peut
                                     gérer un grand nombre de requêtes, s'insère
                                     parfaitement dans l'écosystème AWS</li>
@@ -137,7 +138,7 @@
                 </section>
 
                 <section>
-                    <h3>Les niveaux de stockage</h3>
+                    <h3>Quelques classes de stockage</h3>
                     <ol>
                         <li><span class="important">S3 standard :</span> meilleures
                             performances, mais le plus cher </li>
@@ -147,7 +148,7 @@
                         </li>
                         <li><span class="important">S3 One Zone IA :</span> les données ne
                             sont stockées que dans un data center. Moins cher que standard
-                            IA, mais les perfs sont inférieures</li>
+                            IA, mais moins résilient</li>
                         <li><span class="important">S3 Glacier, deep archive:</span> les
                             solutions les moins chères, mais l'accès aux données est cher
                             et prend du temps</li>
@@ -158,7 +159,7 @@
                     <h3>Cas d'utilisation</h3>
                     <ul>
                         <li>Stockage pour application : photos pour un réseau social par exemple</li>
-                        <li>Data Lake : espace de stockage illimité peu onéreux. On connecte 
+                        <li>Data Lake : espace de stockage illimité peu onéreux. On connecte
                             des outils pour traiter les données</li>
                         <li>Sauvegarde pour données critiques : chiffrement, disponibilité, durabilité, droit</li>
                         <li>Archivage de données : S3 Glacier, deep archive</li>
@@ -171,36 +172,25 @@
                 </section>
 
                 <section>
-                    <h3>S3 et cdkts</h3>
-<pre><code class="python" data-trim data-noescape>
-from constructs import Construct
-from cdktf import App, TerraformStack
-from cdktf_cdktf_provider_aws.provider import AwsProvider
-from cdktf_cdktf_provider_aws.s3_bucket import S3Bucket
+                    <h3>Open Tofu</h3>
+                    <pre><codedata-trim data-noescape>
+resource "aws_s3_bucket" "tp_bucket" {
+  # Le nom doit être globalement unique dans AWS.
+  bucket_prefix = "tp-cloud-ensai-"
+  acl="private"
+  force_destroy=True
 
-class S3Stack(TerraformStack):
-    def __init__(self, scope: Construct, id: str):
-        super().__init__(scope, id)
-
-        AwsProvider(self, "AWS", region="us-east-1")
-
-        bucket = S3Bucket(
-            self, "s3_bucket",
-            bucket_prefix = "my-cdtf-test-bucket",
-            acl="private",
-            force_destroy=True
-        )
-
-app = App()
-S3Stack(app, "S3")
-
-app.synth()
+  tags = {
+    Project = "cloud-computing"
+    Purpose = "tp"
+  }
+}
 </code></pre>
                 </section>
 
                 <section>
                     <h3>S3 et python</h3>
-<pre><code class="python" data-trim data-noescape>
+                    <pre><code class="python" data-trim data-noescape>
 import boto3
 # Create an S3 resource
 s3 = boto3.resource('s3')
@@ -224,14 +214,15 @@ s3.Object('mybucket', 'hello_s3.txt').delete()
                 <section>
                     <h3>In a nutshell 🥜</h3>
                     <ul>
-                        <li>Base de données No-SQL 👉<span class="important">clé:valeur</span></li>
+                        <li>Base de données managée No-SQL 👉<span class="important">clé:valeur</span></li>
                         <li>Serverless : pas d'infra à gérer côté utilisateur</li>
                         <li>Stockage <em>illimité</em> (💰💰💰💰💰💰💰💰)</li>
                         <li>Paiement du stockage, des opérations de lecture et écriture (💸💸💸💸💸💸)</li>
                         <li>Passage à l'échelle automatique</li>
                         <li>Gestion fine des accès (uniquement certaines lignes/attributs)</li>
                         <li>Réplication entre régions possible</li>
-                        <li>Peut faire des opérations en mode ACID (Atomicité, Cohérence, Isolation, Durabilité) (💸💸💸💸💸💸)</li>
+                        <li>Peut faire des opérations en mode ACID (Atomicité, Cohérence, Isolation, Durabilité)
+                            (💸💸💸💸💸💸)</li>
                     </ul>
                 </section>
                 <section>
@@ -244,34 +235,38 @@ s3.Object('mybucket', 'hello_s3.txt').delete()
 
                     <ul>
                         <li>Pas de schéma strict pour les données. Uniquement partition key d'obligatoire
-                             et la sort key si définie</li>
-                        <li><span class="important">Partition key :</span> sert à déterminer où l'objet sera stocké (clé hachage dans un table de hachage). Si pas de sorted key, 
+                            et la sort key si définie</li>
+                        <li><span class="important">Partition key :</span> sert à déterminer la partition logique (clé
+                            hachage dans un table de hachage). Si pas de sort key,
                             sert de <span class="important">primary key</span></li>
-                        <li><span class="important">Sorted key :</span> Permet de trier les données
-                             avec la même partition key. Avec elle, elles définissent la 
-                             <span class="important">composite primary key</span>.</li>
-                        <li>GET/PUT sur les données en utilisant la primary key UNIQUEMENT.</li>
+                        <li><span class="important">Sort key :</span> Permet de trier les données
+                            avec la même partition key. Avec elle, elles définissent la
+                            <span class="important">composite primary key</span>.
+                        </li>
+                        <li>GET/PUT/UPDATE/DELETE sur les données en utilisant la primary key UNIQUEMENT.</li>
                         <li>Possibilité d'avoir des index secondaires pour requête sur
-                             autre attributs (mais 💰💰)</li>
-                        <li>AWS gère le stockage sur différentes partitions et augmente leur 
+                            autre attributs (mais 💰💰)</li>
+                        <li>AWS gère le stockage sur différentes partitions et augmente leur
                             nombres si nécessaire. Attention aux déséquilibres.</li>
                     </ul>
-                    <div class="important-bloc fragment">Même si DynamoDB est serverless, 
+                    <div class="important-bloc fragment">Même si DynamoDB est serverless,
                         le service n'est pas brainless. Définir une bonne clef primaire permet
-                         de meilleurs performance et de réduire les coûts</div>
+                        de meilleurs performance et de réduire les coûts</div>
                 </section>
 
                 <section>
                     <h3>Concevoir une base No SQL</h3>
                     <p>No SQL : pas de schéma, pas de jointure : ne pas penser en model relationnel</p>
-                    <div class="important-bloc fragment">Concevoir sa base pour répondre à des besoins spécifiques (<em>access pattern)</em></div>
+                    <div class="important-bloc fragment">Concevoir sa base pour répondre à des besoins spécifiques
+                        (<em>access pattern)</em></div>
                     <ul class="fragment">
                         <li>S'assurer que l'on peut identifier une entité (PK)</li>
                         <li>Ne pas avoir peur de mettre plusieurs type d'entité par table</li>
                         <li>Limiter les requêtes pour répondre à un besoin</li>
                         <li>Placer des index secondaires si besoin</li>
                     </ul>
-                    <div class="important-bloc fragment">Au lieu de faire une base "généraliste" on va faire une/des bases spécialisées</div>
+                    <div class="important-bloc fragment">Au lieu de faire une base "généraliste" on va faire une/des
+                        bases spécialisées</div>
                 </section>
 
                 <section>
@@ -281,7 +276,7 @@ s3.Object('mybucket', 'hello_s3.txt').delete()
                         <li>Cache : stockage des états d'un programme</li>
                         <li>Iot : états des objets</li>
                         <li>Jeux vidéo : leaderboard en temps réel</li>
-                    </ul>                
+                    </ul>
                 </section>
 
                 <section>
@@ -318,8 +313,8 @@ app.synth()
                     </code></pre>
                 </section>
                 <section>
-                <h3>DynamoDB et python : création table</h3>
-                <pre><code class="python" data-trim data-noescape>
+                    <h3>DynamoDB et python : création table</h3>
+                    <pre><code class="python" data-trim data-noescape>
 import boto3
 # Get the service resource.
 dynamodb = boto3.resource('dynamodb')
@@ -341,8 +336,8 @@ table.meta.client.get_waiter('table_exists').wait(TableName='users')
                 </code></pre>
                 </section>
                 <section>
-                <h3>DynamoDB et python : ajout/suppression élément</h3>
-                <pre><code class="python" data-trim data-noescape>
+                    <h3>DynamoDB et python : ajout/suppression élément</h3>
+                    <pre><code class="python" data-trim data-noescape>
 import boto3
 # Get the service resource.
 dynamodb = boto3.resource('dynamodb')
@@ -387,7 +382,7 @@ for i in range(50):
         }
     )
                     </code></pre>
-                    </section>
+                </section>
                 <section>
                     <h3>DynamoDB et python : récupération d'un objet</h3>
                     <pre><code class="python" data-trim data-noescape>
@@ -406,10 +401,10 @@ response = table.get_item(
 item = response['Item']
 print(item)
                     </code></pre>
-                    </section>
-                    <section>
-                        <h3>DynamoDB et python : modification d'un objet</h3>
-                        <pre><code class="python" data-trim data-noescape>
+                </section>
+                <section>
+                    <h3>DynamoDB et python : modification d'un objet</h3>
+                    <pre><code class="python" data-trim data-noescape>
 import boto3
 # Get the service resource.
 dynamodb = boto3.resource('dynamodb')
@@ -427,23 +422,25 @@ table.update_item(
     }
 )
                         </code></pre>
-                        </section>
+                </section>
 
 
 
-            <section>
-                <h3>Scan et query</h3>
-                <ul>
-                    <li>🔍 Scan : Parcourt toutes les lignes de la table (<em>full table scan</em>).
-                        Moins performant et très cher !! </li>
-                    <li>🧲 Query : Récupère les éléments en fonction de la clé de partition (et éventuellement la clé de tri)
-                        Plus performant et moins cher !! Possible d'avoir des conditions sur la sort key (=, &lt;, 	&lt;=, &gt;, &gt;=, between, begins_with ) </li>
-                </ul>
-            </section>
+                <section>
+                    <h3>Scan et query</h3>
+                    <ul>
+                        <li>🔍 Scan : Parcourt toutes les lignes de la table (<em>full table scan</em>).
+                            Moins performant et très cher !! </li>
+                        <li>🧲 Query : Récupère les éléments en fonction de la clé de partition (et éventuellement la
+                            clé de tri)
+                            Plus performant et moins cher !! Possible d'avoir des conditions sur la sort key (=, &lt;,
+                            &lt;=, &gt;, &gt;=, between, begins_with ) </li>
+                    </ul>
+                </section>
 
-            <section>
-                <h3>🔍 Scan 1/2</h3>
-                <pre><code class="python" data-trim data-noescape>
+                <section>
+                    <h3>🔍 Scan 1/2</h3>
+                    <pre><code class="python" data-trim data-noescape>
                     # SELECT * FROM  table
                     response = table.scan()
 
@@ -452,11 +449,11 @@ table.update_item(
                         Select='COUNT'
                     )                    
                 </code></pre>
-            </section>
+                </section>
 
-            <section>
-                <h3>🔍 Scan 2/2</h3>
-                <pre><code class="python" data-trim data-noescape>
+                <section>
+                    <h3>🔍 Scan 2/2</h3>
+                    <pre><code class="python" data-trim data-noescape>
                     # SELECT SongTitle, AlbumTitle FROM  table WHERE Artist = 'No One You Know'
                     response = table.scan(
                         ExpressionAttributeNames={
@@ -471,12 +468,12 @@ table.update_item(
                     )                 
                 </code></pre>
 
-                <p>Le système scan TOUTE la table et retourne que les valeurs qui respectent la condition</p>
-            </section>
+                    <p>Le système scan TOUTE la table et retourne que les valeurs qui respectent la condition</p>
+                </section>
 
-            <section>
-                <h3>🧲 Query</h3>
-                <pre><code class="python" data-trim data-noescape>
+                <section>
+                    <h3>🧲 Query</h3>
+                    <pre><code class="python" data-trim data-noescape>
                     # SELECT * FROM  table WHERE PK ='USER#johnsonscott' AND SK='#METADATA#johnsonscott'
                     user="johnsonscott"
                     response = table.get_item(
@@ -496,25 +493,30 @@ table.update_item(
                         }
                     )
                 </code></pre>
-                <p>Le système scan uniquement les valeurs qui respectent la condition car elle est placée sur
-                    la COMPOSITE PRIMARY KEY.
-                </p>
+                    <p>Le système scan uniquement les valeurs qui respectent la condition car elle est placée sur
+                        la COMPOSITE PRIMARY KEY.
+                    </p>
 
-            </section>
+                </section>
 
-            <section>
-                <h3>Scan et query</h3>
-                <ul>
-                    <li style="list-style: '🔍';">Scan : Parcourt toutes les lignes de la table (full table scan).
-                        Moins performant et très cher !! Pour filtrer utilisation de
-                        <span class="important">FilterExpression</span></li>
-                    <li style="list-style: '🧲';">Query : Récupère les éléments en fonction de la clé de partition (et éventuellement la clé de tri)
-                        Plus performant et moins cher !! Possible d'avoir des conditions sur la sort key (=, &lt;, 	&lt;=, &gt;, &gt;=, between, begins_with ).
-                        Utilisation de <span class="important">KeyConditionExpression</span> pour sélectionner les entités souhaités. Possible de les filtrer avec
-                        <span class="important">FilterExpression</span>.</li>
-                </ul>
+                <section>
+                    <h3>Scan et query</h3>
+                    <ul>
+                        <li style="list-style: '🔍';">Scan : Parcourt toutes les lignes de la table (full table scan).
+                            Moins performant et très cher !! Pour filtrer utilisation de
+                            <span class="important">FilterExpression</span>
+                        </li>
+                        <li style="list-style: '🧲';">Query : Récupère les éléments en fonction de la clé de partition
+                            (et éventuellement la clé de tri)
+                            Plus performant et moins cher !! Possible d'avoir des conditions sur la sort key (=, &lt;,
+                            &lt;=, &gt;, &gt;=, between, begins_with ).
+                            Utilisation de <span class="important">KeyConditionExpression</span> pour sélectionner les
+                            entités souhaités. Possible de les filtrer avec
+                            <span class="important">FilterExpression</span>.
+                        </li>
+                    </ul>
+                </section>
             </section>
-        </section>  
 
             <section>
                 <h3>TP S3 - DynamoDB
@@ -527,8 +529,7 @@ table.update_item(
             </section>
 
             <section>
-                <img src="https://media.giphy.com/media/xUPOqo6E1XvWXwlCyQ/giphy.gif"
-                    alt="" class="plain no-print w60">
+                <img src="https://media.giphy.com/media/xUPOqo6E1XvWXwlCyQ/giphy.gif" alt="" class="plain no-print w60">
             </section>
 
         </div>

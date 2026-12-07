@@ -32,8 +32,8 @@
                 <section>
                     <h1>Cloud Computing, CM1</h1>
                     <h2>Introduction au Cloud Computing</h2>
-                    <p>Pépin Rémi, Ensai, 2025</p>
-                    <p>remi.pepin@insee.fr</p>
+                    <p>Pépin Rémi, Ensai, 2026</p>
+                    <p>remi.pepin@developpement-durable.gouv.fr</p>
                 </section>
             </section>
 
@@ -64,7 +64,7 @@
                         <li>Function as a Service avec AWS Lambda 👩‍🏭</li>
                         <li>Event processing avec AWS SQS 🚿</li>
                         <li>Stockage NoSql avec DynamoDB 🧨</li>
-                        <li>Stockage objet avec Amzon S3 🪣</li>
+                        <li>Stockage objet avec Amazon S3 🪣</li>
                         <li>Un TP noté final sur plusieurs séances👩‍💻👨‍💻</li>
                     </ol>
                 </section>
@@ -75,7 +75,7 @@
                         <li>Ordinateur fourni par l'Ensai sous ubuntu (vous pouvez
                             utiliser le vôtre, mais à vous d'installer les outils)</li>
                         <li>Console AWS</li>
-                        <li>Terraform / Terraform CDK</li>
+                        <li>OpenTofu</li>
                         <li>git et python</li>
                     </ul>
                 </section>
@@ -97,9 +97,7 @@
             <section>
                 <section>
                     <h2>Le cloud computing c'est quoi ?</h2>
-                    <img class="w60 plain no-print "
-                        src="https://media.giphy.com/media/a5viI92PAF89q/giphy.gif"
-                        alt="">
+                    <img class="w60 plain no-print " src="https://media.giphy.com/media/a5viI92PAF89q/giphy.gif" alt="">
                 </section>
 
                 <section>
@@ -113,7 +111,8 @@
                         <li>Cas d'utilisation : opérations bancaires/boursières,
                             réservation de vol, etc</li>
                     </ul>
-                    <div class="important-bloc fragment">Spécialisé pour traiter beaucoup de requêtes simples en parallèle</div>
+                    <div class="important-bloc fragment">Spécialisé pour traiter beaucoup de requêtes simples en
+                        parallèle</div>
                 </section>
 
                 <section>
@@ -143,7 +142,8 @@
                         <li>Ordinateurs personnels pour tâche du quotidien et prototypage
                         </li>
                     </ul>
-                    <div class="important-bloc fragment">Investissement des entreprises dans des équipements coûteux</div>
+                    <div class="important-bloc fragment">Investissement des entreprises dans des équipements coûteux
+                    </div>
 
                 </section>
                 <section>
@@ -154,9 +154,8 @@
                     </p>
 
                     <ul>
-                        <li>2002 : Amazon Web Service</li>
-                        <li>2006 : Amazon Elastic Compute Cloud (EC2)</li>
-                        <li>2008 : Google App Engine (now Google Cloud Platform)</li>
+                        <li>2006 : Amazon Simple Storage Service (S3), Amazon Elastic Compute Cloud (EC2)</li>
+                        <li>2008 : Google App Engine </li>
                         <li>2008 : Analysts at Gartner claim the rise of cloud-computing
                         </li>
                         <li>2010 : Microsoft Azure</li>
@@ -166,29 +165,10 @@
                         <li>Cloud compute revenue in 2018 : 182,4 G$ </li>
                         <li>Cloud compute revenue in 2024 : 670 G$ </li>
                     </ul>
-                    <div class="important-bloc fragment">Grosse révolution mais demande des compétences encore rares</div>
+                    <div class="important-bloc fragment">Grosse révolution mais demande des compétences encore rares
+                    </div>
                 </section>
 
-                <section>
-                    <h3>Histoire de l'IT en entreprise</h3>
-                    <p> ? - ? : <span class="important">Edge/Mist/Fog computing</span></p>
-
-                    <p>Rapprocher les unités de calculs au plus près des utilisateurs</p>
-
-                    <ul>
-                        <li>2015 : Azure Stack</li>
-                        <li>2016 : W. Shi, J. Cao, Q. Zhang, Y. Li and L. Xu, "Edge
-                            Computing: Vision and Challenges," in IEEE Internet of Things
-                            Journal</li>
-                        <li>2017 : M. Satyanarayanan, "The emergence of edge computing"
-                        </li>
-                        <li>2019 : AWS Outpost, Google Anthos</li>
-                        <li>2020 : Fog computing for arcade gaming <a
-                                href="https://kotaku.com/segas-new-streaming-platform-will-turn-japanese-arcades-1843919262">Kotaku</a>
-                        </li>
-                        <div class="important-bloc fragment">Les plateformes de cloud proposent des services edge computing de plus en plus</div>
-                    </ul>
-                </section>
 
                 <section>
                     <h3>Vieux paradigme IT</h3>
@@ -203,7 +183,8 @@
                     <br />
                     <ul class="fragment">
                         <li class="green">Avantage : sécurité, isolation, pas de
-                            <em>middleware</em></li>
+                            <em>middleware</em>
+                        </li>
                         <li class="red">Désavantage : coût, surdimensionnement</li>
                     </ul>
                 </section>
@@ -240,27 +221,31 @@
 
                 <section>
                     <h3>Cloud computing definition</h3>
-                    <div class="important-bloc">
-                        Cloud computing is Internet-based computing, whereby shared
-                        resources, softwares,
-                        and information are provided to computers and other devices on
-                        demand, like the electricity grid. Cloud computing is a style of
-                        computing in which
-                        dynamically scalable and often virtualized resources are provided
-                        as a service
-                        over the Internet.
-                    </div>
-                </section>
+                    <p>
+                        Le cloud computing est un modèle de fourniture de ressources informatiques : calcul, stockage,
+                        réseau, bases de données et logiciels; accessibles à la demande via un réseau.
+                        Ses caractéristiques principales sont :
 
-                <section>
-                    <h3>En résumé</h3>
-                    <ul>
-                        <li>Mutualisation des ressources</li>
-                        <li>Accès via internet</li>
-                        <li>Modèle pay as you go</li>
-                        <li>Services déjà packagés</li>
-                        <li>Ou briques pour reconstruire son infra IT</li>
-                    </ul>
+                        <ul>
+                            <li>Le libre-service à la demande : l’utilisateur peut créer ou supprimer des ressources
+                                sans intervention manuelle du fournisseur ;
+                            </li>
+                            <li>L’accès réseau : les services peuvent être consommés par Internet ou par des connexions
+                                privées ;
+                            </li>
+                            <li>La mutualisation des ressources : l’infrastructure du fournisseur est partagée de
+                                manière isolée entre plusieurs clients ;
+                            </li>
+                            <li>L’élasticité : les ressources peuvent augmenter ou diminuer rapidement selon le besoin ;
+                            </li>
+                            <li>La mesure de l’usage : la consommation est suivie et facturée selon des métriques
+                                propres à chaque service.
+                            </li>
+                        </ul>
+
+                        Le cloud ne supprime pas les responsabilités techniques : il déplace et partage certaines
+                        responsabilités entre le fournisseur et le client.
+                        </p>
                 </section>
 
                 <section>
@@ -291,33 +276,53 @@
                     <h3>Les types de services</h3>
                     <ul>
                         <li class="fragment">
-                            <span class="important">IaaS (Infrastructure as a Service) :</span> fournit briques
-                            élémentaires (réseau, VM, stockage etc). Il faut tout
-                            construire par dessus. Ce sont les Legos du cloud
+                            <span class="important">IaaS (Infrastructure as a Service) :</span> Le fournisseur délivre
+                            des ressources fondamentales : machines virtuelles, stockage, réseaux et pare-feu. Le client
+                            choisit et administre généralement le système d’exploitation, les correctifs, le runtime et
+                            l’application. Ce sont les Legos du cloud
                         </li>
                         <li class="fragment">
-                            <span class="important">PaaS (Platform as a Service) :</span> fournit une plateforme déjà
-                            packagée prête à être utilisée. Souvent il n'y a pas
-                            d'interface, et l'utilisation se limite à des commandes bas
-                            niveau. Ce sont les Playmobiles du cloud.
+                            <span class="important">PaaS (Platform as a Service) :</span>Le fournisseur gère une partie
+                            importante de la plateforme d’exécution : infrastructure, système, runtime ou déploiement.
+                            Le client se concentre davantage sur son application et ses données.. Ce sont les
+                            Playmobiles du cloud.
                         </li>
                         <li class="fragment">
-                            <span class="important">SaaS (Software as a Service) :</span> fournit un service prêt à
-                            l'emploi. Pas besoin de savoir comment ça marche, vous êtes
-                            juste l'utilisateur final. Ce sont les Funko Pop du cloud.
+                            <span class="important">SaaS (Software as a Service) :</span> Le fournisseur propose une
+                            application directement utilisable. L’utilisateur configure le service et utilise ses
+                            fonctionnalités, sans administrer l’infrastructure ou le code du produit.. Ce sont les Funko
+                            Pop du cloud.
+                        </li>
+                        <li class="fragment">
+                            <span class="important">FaaS / serverless functions :</span> L Le client fournit une fonction déclenchée par un événement ; le fournisseur gère l’infrastructure d’exécution et l’élasticité.
                         </li>
                     </ul>
+
+                    <p class="important-bloc fragment">Ces catégories sont des repères : les frontières sont parfois floues et un même fournisseur propose plusieurs modèles.</p>
+                </section>
+
+                <section>
+                    <h3>Partage de responsabilités</h3>
+
+                    <ul>
+                        <li>Le cloud provider est responsable de la sécurité du cloud : centres de données, matériel, réseau physique et couche de virtualisation.
+</li>
+                        <li>Le client est responsable de la sécurité dans le cloud : identités et permissions, données, chiffrement, configuration réseau, règles de Security Groups, journalisation et configuration de l’application.
+</li>
+                        <li>Le niveau de responsabilités de chacun dépends du type de service</li>
+                    </ul>
+
                 </section>
                 <section>
                     <h3>Les types de services</h3>
-                    <img src="./img/CM1/cloud services.png">
+                    <img src="./img/CM1/cloud services.png" class="w70">
                 </section>
 
                 <section>
                     <h3>Quelques cloud providers</h3>
                     <div class="container">
                         <div class="col">
-                            <p>Les généralistes (IaaS)</p>
+                            <p>Les généralistes</p>
                             <ul>
                                 <li>Amazon Web Service</li>
                                 <li>Google Cloud Platform</li>
@@ -344,11 +349,11 @@
                     <ul>
                         <li>VM : AWS EC2, GCP Compute Engine, OVH compute</li>
                         <li>Network : VPC, subnet, pare feu, gateway</li>
-                        <li>Disk Storage : AWS Block Store, GCP Persistent Disk </li>
+                        <li>Disk Storage : AWS Elastic Block Store, GCP Persistent Disk </li>
                         <li>Object Storage : Amazon S3, GCP Cloud Storage, OVH Object Storage
                         </li>
                         <li>Gestion des droits : Identity and Access Management (AWS, GCP),
-                            Azure Active Directory</li>
+                            Microsoft Entra ID</li>
                     </ul>
 
                     <div class="fragment important-bloc">
@@ -369,7 +374,8 @@
                     <h3>AWS EC2</h3>
                     <ul>
                         <li>Une simple VM = IaaS</li>
-                        <li>Beaucoup de services AWS fonctionnent sur une instance EC2</li>
+                        <li>Certains services AWS fonctionnent sur une instance EC2 (base de données, cluster Elastic
+                            Map Reduce etc)</li>
                         <li>Peut théoriquement tout faire : serveur web, base de données,
                             cluster Spark, cluster Kafka, etc.</li>
                         <li class="fragment">Mais il existe des services packagés pour
@@ -380,10 +386,10 @@
                 <section>
                     <h3>AWS EC2 : les services connexes</h3>
                     <ul>
-                        <li>Stockage de données sur disque : AWS Elastic Block Store</li>
+                        <li>Stockage de données sur disque : Amazon Elastic Block Store</li>
                         <li>Distribution du trafics entre plusieurs machines : AWS Elastic
                             Load Balancer</li>
-                        <li>Gestion d'une flotte de machine : AWS Auto-Scaling Group</li>
+                        <li>Gestion d'une flotte de machine : AWS EC2 Auto-Scaling Group</li>
                         <li>Pare-feu : Security Group</li>
                     </ul>
                 </section>
@@ -391,6 +397,7 @@
                 <section>
                     <h3>AWS EC2 : configuration</h3>
                     <ul>
+                        <li>Region/Zone de disponibilité : où se situe la machine</li>
                         <li>OS : Linux, Windows, macOs</li>
                         <li>Type d'instance : ratio CPU/RAM</li>
                         <li>Taille d'instance : puissance finale</li>
@@ -429,8 +436,7 @@
 
             </section>
             <section>
-                <img src="https://media.giphy.com/media/xUPOqo6E1XvWXwlCyQ/giphy.gif"
-                    alt="" class="plain no-print w60">
+                <img src="https://media.giphy.com/media/xUPOqo6E1XvWXwlCyQ/giphy.gif" alt="" class="plain no-print w60">
             </section>
 
         </div>

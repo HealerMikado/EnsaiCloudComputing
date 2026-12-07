@@ -107,6 +107,12 @@ Une dernière chose, le TP est probablement trop long pour être réalisé en un
 
 10. Votre machine ne sera plus utile, alors résiliez-la. La résiliation consiste à supprimer totalement une machine. C'est une action destructive qui peut entraîner une perte de données.
 
+
+### ❓Questions
+- **Q1** Que se passe-t-il si vous ne cochez pas "Autoriser le trafic HTTP depuis Internet" lors de la création de l’instance ?
+- **Q2** Comment vérifier que votre webservice est bien déployé et accessible ? 
+- **Q3** Pourquoi l’adresse IPv4 publique change-t-elle lorsque vous arrêtez et redémarrez une instance ?
+
 ## Ma première flotte d'instances ⛵⛵⛵
 
 Le but de cette partie est de gérer une flotte d'instances via un *Auto Scaling Group* et de rendre accessible cette flotte via un point d'entrée unique qui s'appelle un *Load Balancer*. Le *Load Balancer* va répartir la charge entre les différentes machines pour éviter de surcharger une machine en particulier. Voici l'architecture que vous allez construire : 
@@ -167,3 +173,11 @@ Le but de cette partie est de gérer une flotte d'instances via un *Auto Scaling
 4. Connectez-vous à une instance et exécutez la commande suivante : `while : ; do : ; done`. Cette commande bloque votre instance et lance une boucle infinie composée de l'instruction null `:`, ce qui sature le CPU de la machine. Attendez quelques minutes et de nouvelles instances vont être lancées automatiquement pour maintenir l'utilisation globale du CPU à 50 %. Vous pouvez arrêter la commande avec `Ctrl+C` et après une dizaine de minutes, le nombre d'instances diminuera. Comme la réduction de votre flotte prend plus de temps, vous aurez du mal à voir cela en TP.
 
 Félicitations, en quelques clics, vous venez de déployer une architecture simple et efficace qui s'adapte à la charge et qui est hautement disponible car répartie sur deux datacenters. L'architecture que vous venez de créer est dite **hautement disponible** et **élastique**. En d'autres termes, elle est capable de s'adapter à la charge en augmentant ou en diminuant le nombre de machines (élasticité), mais aussi elle continuera à fonctionner en cas de panne massive (haute disponibilité). Il manque encore une base de données à notre application pour le moment pour qu'elle soit réellement intéressante. Nous verrons plus tard dans le cours comment associer un code Python à une base de données hébergée sur AWS.
+
+### ❓Questions
+- **Q4** Qu’est-ce qu’un Auto Scaling Group (ASG) ? 
+- **Q5** À quoi sert un Load Balancer (ELB) dans cette architecture ?
+- **Q6** Quelle est la différence entre un Internet-Facing Load Balancer et un Internal Load Balancer ?
+- **Q7** Pourquoi utilise-t-on plusieurs sous-réseaux pour l’ASG ?
+- **Q8** Pourquoi le nombre d’instances augmente-t-il automatiquement lorsque vous exécutez la commande de surcharge CPU ? 
+- **Q9** Si vous résiliez une instance manuellement, que se passe-t-il ?

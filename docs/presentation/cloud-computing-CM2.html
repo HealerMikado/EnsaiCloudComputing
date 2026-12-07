@@ -31,8 +31,8 @@
                 <section>
                     <h1>Cloud Computing, CM2</h1>
                     <h2>Infrastructure as Code</h2>
-                    <p>Pépin Rémi, Ensai, 2025</p>
-                    <p>remi.pepin@insee.fr</p>
+                    <p>Pépin Rémi, Ensai, 2026</p>
+                    <p>remi.pepin@developpement-durable.gouv.fr</p>
                 </section>
             </section>
 
@@ -44,22 +44,24 @@
                 <section>
                     <h3>Infrastructure du Cloud</h3>
                     <ul>
-                        <li>Régions : emplacement "physique" dans le monde qui regroupe des zones de disponibilité (<em>Availability Zone</em>, AZ)</li>
-                        <li>Zones de disponibilité : data centers logiques, les ressources de différentes AZ sont isolées les unes des autres</li>
-                        <li>Zones locales : data centers spécifiques pour rapprocher le calcul du client</li>
-                        <li>Emplacements périphériques : points de présence pour services spécifiques (cache)</li>
+                        <li>Régions : zone géographique dans le monde qui regroupe des zones de disponibilité (<em>Availability Zone</em>, AZ)</li>
+                        <li>Zones de disponibilité : un ou des data center physique regroués pour réaliser une frontière d'isolation, les ressources de différentes AZ sont isolées les unes des autres</li>
+                        <li>Zones locales : point de présence physique proche de métropole pour réduire la latence</li>
                     </ul>
                 </section>
 
                 <section>
                     <h3>Infrastructure du Cloud</h3>
                     <ul>
-                        <li>Si une région tombe cela n'impacte pas les autres</li>
+                        <li>Si une région tombe cela n'impacte pas les autres automatiquement</li>
                         <li>Si une AZ tombe, cela n'impacte pas les autres AZ</li>
-                        <li>Les régions sont indépendantes : pas les mêmes services, peu de services permettent le <em>cross region</em>.</li>
-                        <li>Tous les AZ d'une même région ont les mêmes services</li>
+                        <li>Les régions sont indépendantes : pas les mêmes services. La synchronisation entre plusieurs régions est difficile.</li>
+                        <li>Tous les AZ d'une même région ont <em>généralement</em> les mêmes services</li>
                     </ul>
                     <div class="important-bloc fragment">Déployer une application sur plusieurs AZs/régions permet de limiter les indisponibilités dues au Cloud Provider</div>
+
+                    <div class="important-bloc fragment">Sauf que cela va créer de la charge sur d'autres AZs/régions et possiblement propager les pannes</div>
+
                 </section>
 
                 <section>
@@ -95,7 +97,6 @@
                                         <li>Application <em>stateful</em></li>
                                     </ul>
                                 </li>
-                                </li>
                             </ul>
                         </div>
                         <div class="col">
@@ -110,7 +111,7 @@
                                 </li>
                                 <li> <span class="green">✅ Avantages</span>
                                     <ul>
-                                        <li>Permet de faire des économies</li>
+                                        <li>Permet de faire des économies (en théorique)</li>
                                         <li>Permet d'assurer haute disponibilité</li>
                                     </ul>
                                 </li>
@@ -149,7 +150,7 @@
                         <li>Application sur plusieurs AZs</li>
                         <li>Permet de faire des économies</li>
                         <li>Nécessite d'être pris en compte dans le code</li>
-                        <li>Pour la partie traitement, pas stockage</li>
+                        <li>Pour la partie traitement, pas stockage (il faut un système dédié pour ça)</li>
                     </ul>
                     <div class="important-bloc fragment">Pattern courant pour assurer
                         haute disponibilité</div>
@@ -186,38 +187,32 @@
                         <li>Amazon Cloud Formation, Amazon Serverless Application Manager
                         </li>
                         <li>Azure Resource Manager</li>
-                        <li>Google Cloud Deployment Manager</li>
+                        <li>Google Cloud Infrastructure Manager</li>
                     </ul>
                 </section>
 
                 <section>
                     <h3>Terraform/Open Tofu</h3>
                     <ul>
-                        <li>Projet propriétaire crée par HashiCorp (acheté par IBM en 2025), Open Tofu fork open source</li>
+                        <li>Terraform logiciel sous licence source-available crée par HashiCorp (acheté par IBM en 2025), Open Tofu fork open source</li>
                         <li>Langage de configuration (HCL)/CDK pour code</li>
-                        <li>Terraform provider pour traduction</li>
-                        <li>Utilise les API des différents systèmes</li>
+                        <li>Terraform provider pour décrire les types de ressources</li>
+                        <li>Et faire le lien avec les API des différents systèmes</li>
                     </ul>
                     <img src="https://developer.hashicorp.com/_next/image?url=https%3A%2F%2Fcontent.hashicorp.com%2Fapi%2Fassets%3Fproduct%3Dterraform%26version%3Drefs%252Fheads%252Fv1.3%26asset%3Dwebsite%252Fimg%252Fdocs%252Fintro-terraform-apis.png%26width%3D2048%26height%3D644&w=2048&q=75"
                         alt="">
                 </section>
 
                 <section>
-                    <h3>Configuration language vs CDKTF</h3>
+                    <h3>Quelques commandes de base</h3>
                     <ul>
-                        <li>HashiCorp Configuration Language (HCL) : pas JSON ni YAML
-                            (existe une version json)</li>
-                        <li>CDKTF : bibliothèques pour coder son architecture dans son
-                            langage de prédilection</li>
+                        <li><span class="important">tofu init</span> :  Initialise un projet OpenTofu en téléchargeant les modules et les fournisseurs nécessaires configurés dans le fichier de configuration</li>
+                        <li><span class="important">tofu fmt</span> : Formate les fichiers de configuration OpenTofu (.tf) pour qu'ils respectent un style cohérent et lisible.</li>
+                        <li><span class="important">tofu validate</span> : Vérifie la syntaxe et la validité des fichiers de configuration OpenTofu pour détecter les erreurs avant toute exécution.</li>
+                        <li><span class="important">tofu plan</span> : Affiche un aperçu des modifications que OpenTofu appliquera sur l'infrastructure sans les exécuter réellement.</li>
+                        <li><span class="important">tofu apply</span> : Applique les modifications planifiées pour créer ou mettre à jour l'infrastructure définie dans les fichiers de configuration.</li>
+                        <li><span class="important">tofu destroy</span> : Supprime toutes les ressources gérées par OpenTofu dans le projet actuel, conformément à la configuration.</li>
                     </ul>
-                    <div class="fragment important">Le CDKTF est lourd à mettre en place, on va utiliser le HCL</div>
-                    <img src="https://developer.hashicorp.com/_next/image?url=https%3A%2F%2Fcontent.hashicorp.com%2Fapi%2Fassets%3Fproduct%3Dterraform-cdk%26version%3Dv0.15.5%26asset%3Dwebsite%252Fdocs%252Fcdktf%252Fterraform-platform.png%26width%3D1776%26height%3D1317&w=1920&q=75"
-                        alt="" class="w50">
-                </section>
-
-                <section>
-                    <h3>CDKTF</h3>
-                    <img src="img/CM2/cdktf.jpg" alt="">
                 </section>
 
                 <section>
@@ -246,6 +241,8 @@ resource "aws_instance" "ubuntu_vm" {
 
                 <section>
                     <h3>Exemple</h3>
+
+                    Le code sans détail de ce que vous allez faire
                     <pre><code data-trim data-noescape class="terraform">
 provider "aws" {}
 
@@ -267,7 +264,7 @@ resource "aws_lb_listener" "http_listener" {}
                     <h3>In a nutshell 🥜</h3>
                     <ul>
                         <li>Format déclaratif</li>
-                        <li>On doit décrire toute l'infra précisement</li>
+                        <li>On décrit l'état désiré des ressources</li>
                         <li>Un élément se déclare de la forme type objet nom  </li>
                         <li>Possible d'appeler les objet les uns les autres
                         </li>
