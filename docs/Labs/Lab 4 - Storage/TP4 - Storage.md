@@ -15,7 +15,7 @@ Allez sur la plateforme AWS Academy et accédez au cours AWS Academy Learner Lab
 
 ### Création d'un bucket S3 🧺
 
-Sur la console AWS, cherchez le service `S3`. Normalement, vous ne devez pas avoir de bucket associé à votre compte. En utilisant le CDK de Terraform, créez un bucket. La classe à utiliser est la classe `S3Bucket`. Voici un petit bout de code pour vous aider. **Attention, ce code ne fonctionne pas tel quel**! Il doit être mis dans une classe qui hérite de `TerraformStack` comme dans les TP précédents.
+Sur la console AWS, cherchez le service `S3`. Normalement, vous ne devez pas avoir de bucket associé à votre compte. En utilisant OpenTofu, créez un bucket. La classe à utiliser est la classe `S3Bucket`. Voici un petit bout de code pour vous aider. **Attention, ce code ne fonctionne pas tel quel**! Il doit être mis dans une classe qui hérite de `TerraformStack` comme dans les TP précédents.
 
 ```terraform
 resource "aws_s3_bucket" "s3_bucket" {
@@ -48,7 +48,16 @@ s3.Object('mybucket', 'hello_s3.txt').delete()
 
 ## Ajout du versionnage 🔴🟠🟡
 
-Un bucket S3 peut versionner ses objets et ainsi conserver les différentes versions d'un même fichier. Cette fonctionnalité est utile pour ne pas perdre des données, mais elle va augmenter les coûts, car toutes les versions vont compter dans le volume facturé. Activez le versionnage en ajoutant un attribut versioning valant `{"enabled":True}` à l'objet S3Bucket. Redéployez votre infrastructure.
+Un bucket S3 peut versionner ses objets et ainsi conserver les différentes versions d'un même fichier. Cette fonctionnalité est utile pour ne pas perdre des données, mais elle va augmenter les coûts, car toutes les versions vont compter dans le volume facturé. Activez le versionnage avec le code ci-dessous et redéployez votre infrastructure.
+
+```terraform
+resource "aws_s3_bucket_versioning" "bucket_versioning" {
+  bucket = aws_s3_bucket.s3_bucket.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+```
 
 Maintenant, avec votre code Python, téléversez un fichier qui aura le même nom qu'un objet déjà présent dans votre bucket. Allez sur la console AWS, cherchez le service S3, cliquez sur votre bucket puis sur l'objet réuploadé. Dans l'onglet Version, vous devriez voir les différentes versions de votre objet.
 
@@ -98,25 +107,26 @@ Pour rappel, nous allons utiliser **une seule table**, mais les lignes pourront 
 
 ### Création et peuplement d'une table 🎮
 
-Créez une table DynamoDB en utilisant le CDK Terraform. Votre table s'appellera `battle-royale` et aura comme partition key la clef `PK` qui sera un String, et la sort key `SK` qui sera une String aussi. Voici un code d'aide pour créer votre table
+Créez une table DynamoDB en utilisant le OpenTofu. Votre table s'appellera `battle-royale` et aura comme partition key la clé `PK` qui sera un String, et la sort key `SK` qui sera une String aussi. Voici un code d'aide pour créer votre table
 
-```Python
- from cdktf_cdktf_provider_aws.dynamodb_table import DynamodbTable, DynamodbTableAttribute
+```terraform
+resource "aws_dynamodb_table" "battle_royale" {
+  name           = "battle-royale"
+  billing_mode   = "PROVISIONED"
+  read_capacity  = 5
+  write_capacity = 5
+  hash_key       = "PK"
+  range_key      = "SK"
 
- 
-bucket = DynamodbTable(
-    self, "DynamoDB-table",
-    name= "user_score",
-    hash_key="username",
-    range_key="lastename",
-    attribute=[
-        DynamodbTableAttribute(name="username",type="S" ),
-        DynamodbTableAttribute(name="lastename",type="S" )
-    ],
-    billing_mode="PROVISIONED",
-    read_capacity=5,
-    write_capacity=5
-)
+  attribute {
+    name = "PK"
+    type = "S"
+  }
+
+  attribute {
+    name = "SK"
+    type = "S"
+  }
 ```
 
 > 🧙‍♂️ Les trois derniers paramètres sont liés à la facturation de votre table. Laissez-les tels quels.
@@ -124,29 +134,20 @@ bucket = DynamodbTable(
 Une fois la table créée, créez un script Python "classique" (= pas lié à Terraform), et chargez les données contenues dans le fichier `items.json`. Chaque ligne de ce fichier est un JSON qui contient une ligne de notre table. Comme il y a beaucoup de données, faites un envoi en batch. Voici des codes pour vous aider. L'idée est d'ouvrir le fichier et un batch_writer, et quand vous lisez une ligne vous l'ajoutez au batch_writer.
 
 ```Python
-# Read file
 import json
-with open('myfile.json', 'r') as f:
-    for row in f:
-        items.append(json.loads(row))
- 
-# Batch upload
 import boto3
-# Get the service resource.
+
 dynamodb = boto3.resource('dynamodb')
-# Get the table.
-table = dynamodb.Table('users')
-# Batch writing item. Only one big query, cost less ans it's quicker
+table = dynamodb.Table('battle-royale')
+
+# Lire le fichier items.json
+with open('items.json', 'r') as f:
+    items = [json.loads(line) for line in f]
+
+# Envoyer par lots
 with table.batch_writer() as batch:
-    for i in range(50):
-        batch.put_item(
-            Item={
-                'account_type': 'anonymous',
-                'username': 'user' + str(i),
-                'first_name': 'unknown',
-                'last_name': 'unknown'
-            }
-        )
+    for item in items:
+        batch.put_item(Item=item)
 ```
 
 Si tout a l'air de s'être bien passé, requêtez la table pour compter le nombre de lignes. Voici le code à exécuter :
@@ -204,19 +205,17 @@ Les index secondaires sont une fonctionnalité importante de DynamoDB. Ils perme
 
 Actuellement, notre base nous permet à partir d'une partie de récupérer la liste des joueurs, mais pas l'historique des parties d'un joueur. Cela provient du choix de la `partition key` et de la `sort key` pour `UserGameMapping`. Comme la partition key est `GAME#<GAME_ID>`, on ne peut faire une recherche qu'à partir d'une partie. Pour permettre la recherche dans les deux sens, nous allons mettre en place un index inversé, qui nous permettra de chercher sur la sort key.
 
-Ajoutez l'attribut suivant à l'objet DynamodbTable dans votre code CDK pour créer un index global dans votre table.
+Ajoutez l'attribut suivant à l'objet DynamodbTable dans votre code OpenTofu pour créer un index global dans votre table.
 
-```Python
-global_secondary_index=[
-    DynamodbTableGlobalSecondaryIndex(
-        name="InvertedIndex",
-        hash_key="SK",
-        range_key="PK",
-        projection_type="ALL",
-        write_capacity=5,
-        read_capacity=5
-    )
-]
+```terraform
+global_secondary_index {
+    name            = "InvertedIndex"
+    hash_key        = "SK"
+    range_key       = "PK"
+    projection_type = "ALL"
+    read_capacity   = 5
+    write_capacity  = 5
+}
 ```
 
 Une fois l'index créé, implémentez le code pour récupérer la liste des parties jouées par un joueur. Ce code va utiliser la méthode `query`, mais vous allez devoir ajouter un paramètre `IndexName` avec le nom de l'index pour réaliser votre requête.
@@ -224,6 +223,18 @@ Une fois l'index créé, implémentez le code pour récupérer la liste des part
 #### Index secondaire "creux"
 
 Il est également possible de poser un index sur un attribut de la table. Cela permettra de faire des requêtes sur cet attribut comme s'il était une clé primaire. Il n'y a pas besoin que l'attribut en question soit présent dans tous les éléments de la table. Seuls les éléments avec l'attribut utilisé seront indexés (d'où le nom d'index creux)
+
+```terraform
+# Index creux pour les parties ouvertes
+global_secondary_index {
+    name            = "MapOpenIndex"
+    hash_key        = "map"
+    range_key       = "open_timestamp"
+    projection_type = "ALL"
+    read_capacity   = 5
+    write_capacity  = 5
+}
+```
 
 Poser un tel index permet de faire de nouvelles requêtes, impossible à faire précédemment. Par exemple, il est actuellement difficile de faire une recherche pour obtenir les parties encore ouverte sur une carte donnée. Il nous faudrait récupérer toutes les parties, puis filtrer sur les parties avec un `open_timestamp`. Sauf que DynamoDB va devoir scanner toute la table, ce qui va faire exploser les coûts. La solution est de créer un index secondaire avec comme hash key `map` et sort key `open_timestamp`.
 
